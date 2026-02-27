@@ -22,6 +22,36 @@ namespace PrimeiraAPI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("AlunoCurso", b =>
+                {
+                    b.Property<Guid>("AlunosAlunoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CursosCursoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("AlunosAlunoId", "CursosCursoId");
+
+                    b.HasIndex("CursosCursoId");
+
+                    b.ToTable("AlunoCurso");
+                });
+
+            modelBuilder.Entity("CursoDiciplina", b =>
+                {
+                    b.Property<Guid>("CursosCursoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DiciplinasDiciplinaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("CursosCursoId", "DiciplinasDiciplinaId");
+
+                    b.HasIndex("DiciplinasDiciplinaId");
+
+                    b.ToTable("CursoDiciplina");
+                });
+
             modelBuilder.Entity("PrimeiraAPI.Models.Aluno", b =>
                 {
                     b.Property<Guid>("AlunoId")
@@ -50,6 +80,161 @@ namespace PrimeiraAPI.Migrations
                     b.HasKey("AlunoId");
 
                     b.ToTable("Alunos");
+                });
+
+            modelBuilder.Entity("PrimeiraAPI.Models.AlunoCurso", b =>
+                {
+                    b.Property<Guid>("AlunoCursoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AlunoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CursoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("AlunoCursoId");
+
+                    b.HasIndex("AlunoId");
+
+                    b.HasIndex("CursoId");
+
+                    b.ToTable("AlunosCursos");
+                });
+
+            modelBuilder.Entity("PrimeiraAPI.Models.Curso", b =>
+                {
+                    b.Property<Guid>("CursoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool?>("Ativo")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("Mensalidade")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Semestres")
+                        .HasColumnType("int");
+
+                    b.HasKey("CursoId");
+
+                    b.ToTable("Cursos");
+                });
+
+            modelBuilder.Entity("PrimeiraAPI.Models.Diciplina", b =>
+                {
+                    b.Property<Guid>("DiciplinaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CargaHoraria")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Semestres")
+                        .HasColumnType("int");
+
+                    b.HasKey("DiciplinaId");
+
+                    b.ToTable("Diciplinas");
+                });
+
+            modelBuilder.Entity("PrimeiraAPI.Models.DiciplinaCurso", b =>
+                {
+                    b.Property<Guid>("DiciplinaCursoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CursoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DiciplinaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("DiciplinaCursoId");
+
+                    b.HasIndex("CursoId");
+
+                    b.HasIndex("DiciplinaId");
+
+                    b.ToTable("DiciplinasCursos");
+                });
+
+            modelBuilder.Entity("AlunoCurso", b =>
+                {
+                    b.HasOne("PrimeiraAPI.Models.Aluno", null)
+                        .WithMany()
+                        .HasForeignKey("AlunosAlunoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PrimeiraAPI.Models.Curso", null)
+                        .WithMany()
+                        .HasForeignKey("CursosCursoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CursoDiciplina", b =>
+                {
+                    b.HasOne("PrimeiraAPI.Models.Curso", null)
+                        .WithMany()
+                        .HasForeignKey("CursosCursoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PrimeiraAPI.Models.Diciplina", null)
+                        .WithMany()
+                        .HasForeignKey("DiciplinasDiciplinaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PrimeiraAPI.Models.AlunoCurso", b =>
+                {
+                    b.HasOne("PrimeiraAPI.Models.Aluno", "Aluno")
+                        .WithMany()
+                        .HasForeignKey("AlunoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PrimeiraAPI.Models.Curso", "Curso")
+                        .WithMany()
+                        .HasForeignKey("CursoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Aluno");
+
+                    b.Navigation("Curso");
+                });
+
+            modelBuilder.Entity("PrimeiraAPI.Models.DiciplinaCurso", b =>
+                {
+                    b.HasOne("PrimeiraAPI.Models.Curso", "Curso")
+                        .WithMany()
+                        .HasForeignKey("CursoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PrimeiraAPI.Models.Diciplina", "Diciplina")
+                        .WithMany()
+                        .HasForeignKey("DiciplinaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Curso");
+
+                    b.Navigation("Diciplina");
                 });
 #pragma warning restore 612, 618
         }

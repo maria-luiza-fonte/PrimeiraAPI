@@ -13,5 +13,7 @@ namespace PrimeiraAPI.Models
         public decimal Mensalidade { get; set; }
         public DateTime? DataCadastro { get; set; }
 
+        public ICollection<Curso> Cursos { get; set; } = new List<Curso>();
+
     }
 }
